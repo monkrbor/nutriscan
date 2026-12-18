@@ -29,7 +29,7 @@
     return reg;
   }
   async function vapidKey() {
-    const r = await C.req(FN);
+    const r = await C.req(FN, { auth: true }); // jeton du compte : accepté même si la fonction vérifie les JWT
     if (!r || !r.key) throw new Error('clé');
     store.set('nutriscan.vapid', r.key);
     return r.key;
