@@ -237,7 +237,7 @@
   const doPush = () => sync({ push: true });
 
   /* ---------- Statistiques et rapports d'erreurs (seulement avec l'accord de l'utilisateur) ---------- */
-  const VERSION = '3.3.4';
+  const VERSION = '3.3.5';
   const TQ_KEY = 'nutriscan.tq';
   let TQ = store.get(TQ_KEY, []);
   let consent = store.get('nutriscan.consent', null); // true, false, ou null = pas encore demandé
@@ -2253,7 +2253,7 @@
 
   /* ================= Onglets + thème ================= */
   function switchTab(t) {
-    if (!['journal', 'progress', 'meals', 'sport', 'profile'].includes(t)) return;
+    if (!['journal', 'progress', 'profile'].includes(t) && !SCREENS[t]) return;
     tab = t;
     $$('.screen').forEach(s => { s.hidden = s.id !== 'screen-' + t; });
     $$('.tab[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -2264,7 +2264,7 @@
     renderJournal();
     if (tab === 'progress') renderProgress();
     if (tab === 'profile') renderProfile();
-    if ((tab === 'meals' || tab === 'sport') && SCREENS[tab]) { try { SCREENS[tab].render($('#screen-' + tab)); } catch (e) { console.error(e); } }
+    if (SCREENS[tab]) { try { SCREENS[tab].render($('#screen-' + tab)); } catch (e) { console.error(e); } }
   }
   /* Sections Repas et Sport : modules séparés (meals.js, sport.js) qui utilisent ces outils */
   const SCREENS = {};

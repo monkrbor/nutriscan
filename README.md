@@ -26,9 +26,9 @@ Gratuit, sans pub, code ouvert. En français, en anglais et en arabe. Sur iPhone
 - [Bien démarrer](#bien-démarrer)
 - [Comment utiliser chaque écran](#comment-utiliser-chaque-écran)
 - [L'app en images](#lapp-en-images)
-- [Questions fréquentes](#questions-fréquentes)
+- [Problèmes fréquents et questions](#problèmes-fréquents-et-questions)
 - [Vie privée](#vie-privée)
-- [Pour les développeurs](#pour-les-développeurs)
+- [Pour les développeurs](#pour-les-développeurs) : [lancer en local](#lancer-en-local), [héberger sa version](#héberger-sa-propre-version), [ajouter une fonctionnalité](#ajouter-une-fonctionnalité), [problèmes fréquents](#problèmes-fréquents-en-développement)
 
 ## Ce que fait l'app
 
@@ -129,13 +129,37 @@ La barre du bas donne accès à cinq écrans. Le bouton rond du milieu ouvre le 
 
 _Les aliments et les poids visibles sur ces images sont des exemples._
 
-## Questions fréquentes
+## Problèmes fréquents et questions
+
+**J'ai oublié mon mot de passe.**
+Sur l'écran de connexion, touche **Mot de passe oublié ?**, écris ton e-mail, puis ouvre le lien reçu par e-mail (regarde aussi dans les spams).
+
+**L'app dit « E-mail ou mot de passe incorrect ».**
+Vérifie l'e-mail, sans espace à la fin. Si tu t'étais inscrit avec **Continuer avec Google**, reconnecte-toi avec ce bouton : ce compte n'a pas de mot de passe.
+
+**La caméra ne s'ouvre pas ou reste noire.**
+- Le message dit « accès refusé » : autorise la caméra pour ce site dans les réglages du navigateur (iPhone : Réglages → Safari → Appareil photo).
+- Une autre appli utilise la caméra (appel vidéo, Snapchat…) : ferme-la et réessaie.
+- Tu as ouvert le lien depuis Instagram, TikTok ou Messenger : ouvre-le plutôt dans Safari ou Chrome.
+- Dans tous les cas, **Taper le code** marche toujours.
 
 **Le scanner ne lit pas le code.**
 Recule le téléphone à 15–20 cm, garde le code bien à plat et éclairé, ou touche la lampe. Sinon, touche **Taper le code** et recopie les chiffres sous les barres.
 
 **Je ne reçois pas de rappel.**
 Profil → Rappels → **Tester**. Si rien n'arrive, autorise les notifications de NutriScan dans les réglages du téléphone. Sur iPhone, ouvre l'app depuis son icône, pas depuis Safari.
+
+**Le produit scanné est « inconnu ».**
+Il n'est pas encore dans Open Food Facts. Touche **Créer ce produit** et recopie les valeurs de l'étiquette (calories, protéines, glucides, lipides pour 100 g). L'app le reconnaîtra à chaque prochain scan.
+
+**L'app affiche « Erreur de sauvegarde » ou « Hors ligne ».**
+Rien n'est perdu : tes données restent sur le téléphone. Dès que le réseau revient, l'app sauvegarde toute seule. Tu peux forcer avec Profil → **Sauvegarder maintenant**.
+
+**Je ne vois pas la nouvelle version de l'app.**
+Ferme complètement l'app (balaye-la hors de l'écran des applis récentes), puis rouvre-la. La version est écrite tout en bas du Profil.
+
+**Sur iPhone, je ne trouve pas « Sur l'écran d'accueil ».**
+Tu n'es pas dans Safari. Copie le lien, ouvre Safari, colle-le, puis recommence. Dans le menu Partager, fais défiler la liste vers le bas : l'option est plus bas.
 
 **Est-ce que ça marche sans internet ?**
 Oui pour le journal, le scan des produits déjà vus, les aliments courants et les progrès. Un produit jamais vu scanné hors ligne est ajouté, puis complété au retour du réseau.
@@ -280,6 +304,41 @@ Sans projet Supabase à toi, l'app locale utilise la base de `config.js`. Pour t
 **7. Les traductions**
 
 Le texte est écrit en français dans le code. `i18n.js` traduit l'écran à l'affichage avec `i18n-en.js` et `i18n-ar.js` : une table « texte français → traduction » (les nombres sont remplacés par `#`) et une liste de motifs pour les phrases qui contiennent un nom. Pour une nouvelle phrase, ajoute-la dans les deux dictionnaires.
+
+### Ajouter une fonctionnalité
+
+Pas de framework, pas de compilation : on modifie un fichier `.js`, on recharge la page, c'est tout. Les données de l'app sont de simples tableaux en haut de chaque fichier, leur format est expliqué en commentaire au début du fichier.
+
+| Je veux… | Où | Comment |
+|---|---|---|
+| Ajouter un aliment courant | `foods.js` | Une ligne `['Nom', kcal, protéines, glucides, lipides, ['portion', grammes], 'g' ou 'ml', 'mots-clés']`, valeurs pour 100 g. |
+| Ajouter une recette | `recipes.js` | Les ingrédients manquants dans `I` (valeurs pour 100 g, rayon, étiquettes allergènes), puis une ligne dans `R` (ingrédients en grammes pour 1 portion, étapes). Les calories et les régimes (végétarien, sans gluten…) sont calculés tout seuls. Jamais de porc, d'alcool, de sang ni de gélatine. |
+| Ajouter un exercice | `exercises.js` puis `figure.js` | Une entrée dans `NS_EX` (le champ `pat` décide dans quel type de séance il peut tomber), puis son animation dans `MAP` en bas de `figure.js` : `'mon-id': ['modele', { options }]`, en reprenant un modèle de `T` qui ressemble. |
+| Ajouter un écran | `index.html` + un nouveau `.js` | Un `<main class="screen" id="screen-xxx" hidden>`, un bouton `data-act="tab" data-tab="xxx"`, et dans ton fichier `window.NS_APP.register('xxx', { render })` (voir `sport.js`). Ajoute le fichier dans `index.html` et dans la liste `FILES` de `sw.js`. |
+| Garder une nouvelle donnée de l'utilisateur | `app.js`, fonction `fixState` | Tout l'état est un seul objet `S`, enregistré dans le navigateur (`localStorage`, clé `nutriscan.v2`) et sauvegardé tel quel sur le compte. Déclare ton nouveau champ dans `fixState` avec une valeur par défaut, sinon il disparaît au prochain chargement. |
+| Changer la base | `supabase.sql` | Écris le changement pour qu'il puisse être relancé (`create … if not exists`, `add column if not exists`), puis relance tout le script dans le SQL Editor. |
+| Traduire un nouveau texte | `i18n-en.js` et `i18n-ar.js` | Dans l'objet `t`, ajoute `"Texte français":"Translation"`. Les nombres s'écrivent `#` : `"# repas aujourd’hui":"# meals today"`. Respecte exactement l'apostrophe utilisée dans le code (`’` ou `'`). |
+
+Avant d'envoyer une modification :
+
+```bash
+for f in *.js; do node --check "$f" || echo "Erreur dans $f"; done
+```
+
+Puis ouvre l'app en local, en français, en anglais et en arabe, et vérifie l'écran touché. La console du navigateur (F12) ne doit afficher aucune erreur rouge.
+
+### Problèmes fréquents en développement
+
+| Problème | Solution |
+|---|---|
+| Ma modification n'apparaît pas | Le mode hors ligne garde l'ancienne version. F12 → **Application → Service workers → Unregister**, puis recharge avec Ctrl+Maj+R. En ligne : augmente le numéro de version (voir plus bas). |
+| `Address already in use` au lancement | Le port 8000 est pris : `python3 -m http.server 8080`, puis ouvre http://localhost:8080. |
+| La caméra ne marche pas sur le téléphone en local | La caméra demande `https`. Teste sur ta version GitHub Pages ou via un tunnel https. |
+| « Continuer avec Google » échoue en local | Ajoute `http://localhost:8000` dans Supabase → **Authentication → URL Configuration → Redirect URLs**. |
+| `Failed to fetch` à la connexion, ou plus rien ne se sauvegarde | Le projet Supabase gratuit est en pause après une semaine sans activité : relance-le depuis son tableau de bord. Vérifie aussi l'adresse et la clé dans `config.js`. |
+| `new row violates row-level security policy` | La table n'a pas ses règles : relance `supabase.sql` en entier. |
+| Un texte reste en français en anglais ou en arabe | Il manque dans les dictionnaires, ou l'apostrophe ou les espaces diffèrent du code. |
+| Le panneau admin dit « … n’est pas administrateur » | Ton e-mail n'est pas dans la table `admins` : lance la dernière ligne de `supabase.sql` avec ton e-mail. |
 
 ### Mettre à jour l'app en ligne
 
