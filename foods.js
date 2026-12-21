@@ -48,7 +48,7 @@ window.NS_FOODS = [
   ['Cabillaud cuit', 95, 21, 0, 1, ['filet', 150], 'g', 'poisson'],
   ['Thon au naturel', 110, 25, 0, 1, ['boîte égouttée', 100], 'g', 'poisson conserve'],
   ['Œuf', 140, 12.5, 0.7, 10, ['œuf', 50], 'g', 'oeuf oeufs'],
-  ['Jambon blanc', 115, 20, 1, 3.5, ['tranche', 40], 'g', 'charcuterie porc'],
+  ['Blanc de dinde (tranches)', 105, 20, 1, 2, ['tranche', 40], 'g', 'dinde volaille charcuterie'],
   ['Tofu', 120, 12, 2, 7, ['portion', 100], 'g', 'végétarien soja'],
   // Produits laitiers
   ['Lait demi-écrémé', 46, 3.3, 4.8, 1.6, ['verre', 250], 'ml', 'lait boisson'],
@@ -73,7 +73,7 @@ window.NS_FOODS = [
   ['Pizza margherita', 250, 11, 30, 9, ['part', 125], 'g', 'pizza fromage présure'],
   ['Croissant', 420, 8, 45, 22, ['croissant', 60], 'g', 'viennoiserie beurre lait'],
   ['Pain au chocolat', 420, 8, 47, 22, ['pain au chocolat', 65], 'g', 'chocolatine viennoiserie beurre lait'],
-  ['Sandwich jambon-beurre', 270, 12, 32, 10, ['sandwich', 220], 'g', 'sandwich baguette'],
+  ['Sandwich poulet crudités', 230, 13, 28, 7, ['sandwich', 220], 'g', 'sandwich baguette poulet'],
   ['Burger', 260, 14, 26, 11, ['burger', 200], 'g', 'hamburger cheeseburger fast-food viande boeuf fromage pain'],
   ['Kebab', 230, 11, 22, 11, ['kebab', 350], 'g', 'sandwich fast-food grec viande pain'],
   ['Salade César', 150, 9, 6, 10, ['assiette', 300], 'g', 'salade poulet parmesan'],
@@ -83,6 +83,5 @@ window.NS_FOODS = [
   ["Jus d'orange", 45, 0.7, 10, 0.1, ['verre', 200], 'ml', 'jus boisson'],
   ['Soda sucré', 42, 0, 10.6, 0, ['canette', 330], 'ml', 'coca cola boisson gazeuse'],
   ['Soda zéro', 1, 0, 0, 0, ['canette', 330], 'ml', 'coca cola light boisson'],
-  ['Bière', 43, 0.5, 3.6, 0, ['demi', 250], 'ml', 'alcool boisson'],
-  ['Vin rouge', 83, 0.1, 2.6, 0, ['verre', 125], 'ml', 'alcool boisson']
+  ['Thé à la menthe sucré', 30, 0, 7.5, 0, ['verre', 150], 'ml', 'the boisson']
 ];

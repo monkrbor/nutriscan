@@ -237,7 +237,7 @@
   const doPush = () => sync({ push: true });
 
   /* ---------- Statistiques et rapports d'erreurs (seulement avec l'accord de l'utilisateur) ---------- */
-  const VERSION = '3.3.3';
+  const VERSION = '3.3.4';
   const TQ_KEY = 'nutriscan.tq';
   let TQ = store.get(TQ_KEY, []);
   let consent = store.get('nutriscan.consent', null); // true, false, ou null = pas encore demandé
@@ -2115,7 +2115,9 @@
     const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
     const water = clamp(Math.round(w * 33 / 250) * 250, 1500, 3500);
     const gw = num(d.goalWeight);
-    const weeks = d.goal !== 'maintain' && gw > 0 && d.rate > 0 ? Math.abs(w - gw) / d.rate : 0;
+    // vitesse réelle d'après l'écart calorique (7 700 kcal ≈ 1 kg) : plus lente si le minimum santé bloque le déficit
+    const speed = Math.abs(kcal - tdee) * 7 / 7700;
+    const weeks = d.goal !== 'maintain' && gw > 0 && speed >= 0.05 && (d.goal === 'lose' ? kcal < tdee : kcal > tdee) ? Math.abs(w - gw) / speed : 0;
     return { kcal, p, c, f, water, tdee: Math.round(tdee), weeks, floored: kcal === floor && tdee + delta < floor };
   }
   function obValid(step) {

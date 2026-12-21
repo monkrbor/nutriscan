@@ -56,7 +56,8 @@
     const o = {};
     for (const key of Object.keys(A)) {
       const a = A[key], b = B[key] != null ? B[key] : a;
-      if (typeof a === 'number') o[key] = lerp(a, b, k);
+      if (key === 's') o[key] = k < 0.5 ? a : b; // sens de pliage : bascule, sinon le membre se tend d'un coup
+      else if (typeof a === 'number') o[key] = lerp(a, b, k);
       else if (Array.isArray(a)) o[key] = a.map((x, i) => typeof x === 'number' ? lerp(x, b[i] != null ? b[i] : x, k) : x);
       else if (a && typeof a === 'object') o[key] = mix(a, b, k);
       else o[key] = k < 0.5 ? a : b;
@@ -87,6 +88,7 @@
       case 'table': return ln([p.x - p.w / 2, p.y], [p.x + p.w / 2, p.y], 5, PROP) + ln([p.x - p.w / 2 + 4, p.y], [p.x - p.w / 2 + 4, FL], 3, PROP2) + ln([p.x + p.w / 2 - 4, p.y], [p.x + p.w / 2 - 4, FL], 3, PROP2);
       case 'seat': return ln([p.x - p.w / 2, p.y], [p.x + p.w / 2, p.y], 7, PROP2) + ln([p.x, p.y], [p.x, FL], 4, PROP2) + (p.back != null ? ln([p.x - p.w / 2, p.y - 2], go([p.x - p.w / 2, p.y - 2], p.back, 46), 7, PROP2) : '');
       case 'column': return '<rect x="' + (p.x - 4) + '" y="4" width="8" height="' + (FL - 4) + '" rx="2" fill="' + PROP2 + '"/>' + ci([p.x, p.py], 4.5, PROP);
+      case 'ballb': return ci([p.x, p.y], p.r, PROP2);
       case 'mat': return '<rect x="' + p.x + '" y="' + (FL - 2) + '" width="' + p.w + '" height="3" rx="1.5" fill="' + PROP2 + '"/>';
       case 'tread': return '<rect x="' + p.x + '" y="' + (FL - 7) + '" width="' + p.w + '" height="7" rx="3" fill="' + PROP2 + '"/>' + ln([p.x + p.w - 6, FL - 6], [p.x + p.w + 6, FL - 70], 4, PROP2) + ln([p.x + p.w + 6, FL - 70], [p.x + p.w - 12, FL - 72], 4, PROP2);
       case 'bike': return ci([p.x + 34, FL - 16], 14, 'none', ' stroke="' + PROP2 + '" stroke-width="4"') + ln([p.x, p.y + 4], [p.x + 10, FL - 4], 5, PROP2) + ln([p.x + 10, FL - 4], [p.x + 34, FL - 16], 4, PROP2) + ln([p.x - 8, p.y + 2], [p.x + 8, p.y + 2], 6, PROP) + ln([p.x + 10, FL - 4], [p.x + 40, p.y - 26], 4, PROP2) + ln([p.x + 34, p.y - 30], [p.x + 46, p.y - 26], 5, PROP);
@@ -238,8 +240,8 @@
     { hip: [116, 98], t: 192, a1: { to: [121, 79], s: 1 }, l1: [-8, -118, -30] },
     { hip: [114, 118], t: 200, a1: { to: [121, 79], s: 1 }, l1: [-8, -118, -30] }] });
   T.benchdip = () => ({ props: [{ type: 'bench', x: 82, y: 100, w: 44 }], dur: 1000, frames: [
-    { hip: [96, 84], t: 182, a1: { to: [92, 98], s: -1 }, l1: { to: [160, AY], s: 1, ft: 100 } },
-    { hip: [99, 106], t: 184, a1: { to: [92, 98], s: -1 }, l1: { to: [160, AY], s: 1, ft: 100 } }] });
+    { hip: [98, 100], t: 182, a1: { to: [91, 99], s: -1 }, l1: { to: [132, AY], s: 1, ft: 92 } },
+    { hip: [101, 120], t: 184, a1: { to: [91, 99], s: -1 }, l1: { to: [132, AY], s: 1, ft: 92 } }] });
   // ----- Écartés -----
   T.flylying = o => {
     const inc = o && o.incline, hip = inc ? [90, 106] : [92, 104], t = inc ? 125 : 90;
@@ -319,7 +321,7 @@
   T.rowseated = o => ({ props: o && o.band ? [{ type: 'mat', x: 60, w: 130 }, { type: 'band', from: 'to1', to: 'h1', bow: -6 }] : [{ type: 'column', x: 214, py: 118 }, { type: 'cable', px: 214, py: 118 }, { type: 'mat', x: 60, w: 130 }], dur: 1100, frames: [
     { hip: [92, FL - 8], t: 160, a1: { to: [168, 120], s: 1 }, l1: { to: [172, AY - 4], s: -1, ft: 170 } },
     { hip: [92, FL - 8], t: 176, a1: { to: [114, 112], s: 1 }, l1: { to: [172, AY - 4], s: -1, ft: 170 } }] });
-  T.invrow = () => ({ props: [{ type: 'table', x: 150, y: 82, w: 70 }], dur: 1100, frames: [
+  T.invrow = o => ({ props: o && o.trx ? [{ type: 'cable', px: 176, py: 6 }] : [{ type: 'table', x: 150, y: 82, w: 70 }], dur: 1100, frames: [
     { hip: [100, 128], t: 98, hd: -6, a1: { to: [148, 83], s: 1 }, l1: { to: [46, AY - 2], s: -1, ft: 150 } },
     { hip: [100, 112], t: 104, hd: -6, a1: { to: [148, 83], s: 1 }, l1: { to: [46, AY - 2], s: -1, ft: 150 } }] });
   // ----- Squats -----
@@ -343,18 +345,18 @@
   T.jumpsquat = () => {
     const S = T.squat();
     return { dur: 520, hold: 80, cycle: true, frames: [S.frames[1], Object.assign({}, S.frames[0], { a1: [160, 170] }),
-      { hip: [X - 2, AY - 78], t: 180, a1: [170, 178], l1: [4, 2, 130], l2: [2, 0, 128] }, Object.assign({}, S.frames[0], { a1: [120, 120] })] };
+      { hip: [X - 2, AY - 78], t: 180, a1: [140, 145], l1: [4, 2, 130], l2: [2, 0, 128] }, Object.assign({}, S.frames[0], { a1: [120, 120] })] };
   };
   T.tuckjump = () => ({ dur: 480, cycle: true, frames: [
     { hip: [X - 12, AY - 44], t: 162, a1: [-30, -20], l1: { to: [X + 2, AY], s: 1 } },
-    { hip: [X - 2, AY - 80], t: 176, a1: [150, 160], l1: [8, 4, 120] },
+    { hip: [X - 2, AY - 80], t: 176, a1: [120, 130], l1: [8, 4, 120] },
     { hip: [X - 2, AY - 90], t: 170, a1: [90, 40], l1: [110, -10, 60] },
     { hip: [X - 2, AY - 70], t: 178, a1: [120, 120], l1: [6, 2, 115] }] });
   T.legpress = o => o && o.calf ? { props: [{ type: 'seat', x: 76, y: 118, w: 40, back: 228 }, { type: 'platform', at: 'to1', a: 40 }], dur: 800, hold: 300, frames: [
-    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [156, 72], s: -1, ft: 128 } },
-    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [156, 72], s: -1, ft: 162 } }] } : { props: [{ type: 'seat', x: 76, y: 118, w: 40, back: 228 }, { type: 'platform', at: 'an1', a: 40 }], dur: 1100, frames: [
-    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [160, 70], s: -1, ft: 130 } },
-    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [128, 84], s: -1, ft: 130 } }] };
+    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [126, 88], s: -1, ft: 128 } },
+    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [126, 88], s: -1, ft: 162 } }] } : { props: [{ type: 'seat', x: 76, y: 118, w: 40, back: 228 }, { type: 'platform', at: 'an1', a: 40 }], dur: 1100, frames: [
+    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [126, 88], s: -1, ft: 130 } },
+    { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [104, 99], s: -1, ft: 130 } }] };
   // ----- Charnière de hanche -----
   T.rdl = o => {
     o = o || {};
@@ -430,15 +432,27 @@
     { hip: [96, 104], t: 180, a1: [10, 30], l1: [88, 82, 170] }] });
   T.legcurllying = o => o && o.band ? { props: [{ type: 'mat', x: 20, w: 190 }, { type: 'band', from: [14, FL - 8], to: 'an1' }], dur: 1000, frames: [
     { hip: [104, FL - 8], t: 92, hd: 0, a1: [80, 140], l1: [-90, -90, -170] },
-    { hip: [104, FL - 8], t: 92, a1: [80, 140], l1: [-90, 172, -100] }] } : { props: [{ type: 'bench', x: 110, y: 120, w: 110 }, { type: 'pad', at: 'an1' }], dur: 1000, frames: [
+    { hip: [104, FL - 8], t: 92, a1: [80, 140], l1: [-90, -188, -100] }] } : { props: [{ type: 'bench', x: 110, y: 120, w: 110 }, { type: 'pad', at: 'an1' }], dur: 1000, frames: [
     { hip: [114, 112], t: 92, hd: 0, a1: [30, 70], l1: [-92, -92, -170] },
-    { hip: [114, 112], t: 92, a1: [30, 70], l1: [-92, 170, -100] }] };
+    { hip: [114, 112], t: 92, a1: [30, 70], l1: [-92, -190, -100] }] };
   T.legcurlseated = () => ({ props: [{ type: 'seat', x: 100, y: 112, w: 36, back: 180 }, { type: 'pad', at: 'an1' }], dur: 1000, frames: [
     { hip: [96, 104], t: 180, a1: [10, 30], l1: [90, 86, 170] },
     { hip: [96, 104], t: 180, a1: [10, 30], l1: [90, -10, 80] }] });
   T.ballcurl = () => ({ props: [{ type: 'mat', x: 20, w: 190 }, { type: 'ball', at: 'an1', dy: 11, r: 11 }], dur: 1100, frames: [
     { hip: [100, FL - 26], t: -84, a1: [96, 96], l1: { to: [154, 122], s: 1, ft: 180 } },
     { hip: [104, FL - 40], t: -70, a1: [100, 100], l1: { to: [130, 124], s: 1, ft: 160 } }] });
+  T.ballcrunch = () => ({ props: [{ type: 'ballb', x: 104, y: FL - 17, r: 17 }], dur: 900, hold: 300, frames: [
+    { hip: [110, FL - 34], t: -75, a1: [-133, 57], l1: { to: [150, AY], s: 1 } },
+    { hip: [110, FL - 34], t: -125, a1: [-170, 20], l1: { to: [150, AY], s: 1 } }] });
+  T.ballbridge = () => ({ props: [{ type: 'ballb', x: 150, y: FL - 11, r: 11 }], dur: 1000, hold: 400, frames: [
+    { hip: [104, FL - 10], t: -90, hd: 0, a1: [92, 92], l1: { to: [148, FL - 23], s: 1, ft: 160 } },
+    { hip: [106, FL - 34], t: -56, a1: [96, 96], l1: { to: [148, FL - 23], s: 1, ft: 160 } }] });
+  T.ballpike = () => ({ props: [{ type: 'ball', at: 'an1', dy: 9, r: 11 }], dur: 1100, frames: [
+    { hip: [100, FL - 38], t: 96, a1: { to: [146, FL - 3], s: -1 }, l1: { to: [52, FL - 22], s: 1, ft: 180 } },
+    { hip: [112, 82], t: 40, a1: { to: [146, FL - 3], s: -1 }, l1: { to: [90, FL - 22], s: 1, ft: 180 } }] });
+  T.trxpress = () => ({ props: [{ type: 'cable', px: 200, py: 6 }], dur: 1000, frames: [
+    { hip: [96, 104], t: 140, a1: { to: [158, 62], s: 1 }, l1: { to: [61, AY], s: 1 } },
+    { hip: [104, 110], t: 128, a1: { to: [150, 74], s: 1 }, l1: { to: [61, AY], s: 1 } }] });
   T.calf = o => {
     o = o || {};
     return { props: [{ type: 'box', x: X - 6, y: FL - 10, w: 30 }].concat(o.w ? [{ type: 'db', both: true }] : []), dur: 800, hold: 300, frames: [
@@ -479,8 +493,8 @@
     { hip: [116, FL - 8], t: -90, a1: [-90, -90], l1: [135, 10, 100] },
     { hip: [114, FL - 14], t: -84, a1: [-90, -90], l1: [170, 70, 170] }] });
   T.deadbug = () => ({ props: [{ type: 'mat', x: 20, w: 190 }], dur: 1200, frames: [
-    { hip: [124, FL - 8], t: -90, a1: [178, 178], l1: [168, 76, 160] },
-    { hip: [124, FL - 8], t: -90, a1: [-112, -112], a2: [178, 178], l1: [98, 94, 180], l2: [168, 76, 160] }] });
+    { hip: [124, FL - 8], t: -90, a1: [178, 178], a2: [178, 178], l1: [168, 76, 160], l2: [168, 76, 160] },
+    { hip: [124, FL - 8], t: -90, a1: [248, 248], a2: [178, 178], l1: [98, 94, 180], l2: [168, 76, 160] }] });
   T.twist = () => ({ front: true, props: [{ type: 'mat', x: 50, w: 140 }], dur: 700, hold: 120, frames: [
     { hip: [X, FL - 8], t: 166, aR: { to: [X - 24, FL - 34], s: 1 }, aL: { to: [X - 20, FL - 30], s: -1 }, lR: [70, 160], lL: [70, 160] },
     { hip: [X, FL - 8], t: 194, aR: { to: [X + 20, FL - 30], s: 1 }, aL: { to: [X + 24, FL - 34], s: -1 }, lR: [70, 160], lL: [70, 160] }] });
@@ -651,7 +665,7 @@
   };
   T.vup = () => ({ props: [{ type: 'mat', x: 20, w: 190 }], dur: 1000, frames: [
     { hip: [114, FL - 8], t: -92, a1: [-92, -92], l1: [92, 92, 182] },
-    { hip: [114, FL - 8], t: -140, a1: [140, 140], l1: [140, 140, 230] }] });
+    { hip: [114, FL - 8], t: -140, a1: [-220, -220], l1: [140, 140, 230] }] });
   T.chop = () => ({ front: true, props: [{ type: 'column', x: 214, py: 22 }, { type: 'cable', px: 214, py: 22, to: 'hR' }], dur: 1100, frames: [
     { hip: [X, AY - 54], t: 178, aR: { to: [X + 30, 34], s: -1 }, aL: { to: [X + 26, 38], s: 1 }, lR: [10, 8], lL: [10, 8] },
     { hip: [X, AY - 52], t: 184, aR: { to: [X - 22, 100], s: 1 }, aL: { to: [X - 26, 104], s: -1 }, lR: [10, 8], lL: [10, 8] }] });
@@ -670,7 +684,7 @@
       Object.assign({ hip: [X - 14, AY - 26], t: 140, a1: hands }, legsUp),
       { hip: [X - 22, 118], t: 106, a1: hands, l1: { to: [X - 74, FL - 5], s: 1, ft: 15 } },
       Object.assign({ hip: [X - 14, AY - 26], t: 140, a1: hands }, legsUp),
-      { hip: [X - 2, AY - 74], t: 180, a1: [170, 176], l1: { to: [X + 2, AY - 18], s: 1 } }] };
+      { hip: [X - 2, AY - 74], t: 180, a1: [145, 150], l1: { to: [X + 2, AY - 18], s: 1 } }] };
   };
   T.highknees = () => ({ dur: 230, cycle: true, frames: [
     { hip: [X, AY - 57], t: 178, a1: [-40, 40], a2: [40, 110], l1: [92, 2, 92], l2: [0, 0, 90] },
@@ -695,7 +709,7 @@
   T.boxjump = () => ({ props: [{ type: 'box', x: 122, y: FL - 30, w: 42 }], dur: 520, cycle: true, frames: [
     { hip: [92, AY - 55], t: 180, a1: [4, 4], l1: { to: [94, AY], s: 1 } },
     { hip: [82, AY - 34], t: 146, a1: [-50, -40], l1: { to: [94, AY], s: 1 } },
-    { hip: [112, AY - 86], t: 170, a1: [150, 160], l1: { to: [130, AY - 44], s: 1 } },
+    { hip: [112, AY - 86], t: 170, a1: [120, 130], l1: { to: [130, AY - 44], s: 1 } },
     { hip: [130, FL - 34 - 36], t: 150, a1: [60, 80], l1: { to: [144, FL - 34], s: 1 } },
     { hip: [140, FL - 34 - 55], t: 180, a1: [4, 4], l1: { to: [144, FL - 34], s: 1 } }] });
   T.rower = () => {
@@ -722,7 +736,7 @@
     'freehand-jump-squat': ['jumpsquat'], 'front-squats-with-two-kettlebells': ['squat', { w: 'kb' }], 'dumbbell-squat': ['squat', { w: 'db' }],
     'romanian-deadlift': ['rdl', { w: 'bb' }], 'stiff-legged-dumbbell-deadlift': ['rdl'], 'barbell-deadlift': ['deadlift'], 'one-arm-kettlebell-swings': ['swing'],
     'hyperextensions-back-extensions': ['hyper'], 'superman': ['superman'], 'kettlebell-one-legged-deadlift': ['sldl'],
-    'bodyweight-walking-lunge': ['lunge'], 'dumbbell-lunges': ['lunge', { w: 'db' }], 'dumbbell-rear-lunge': ['lunge', { w: 'db' }], 'split-squats': ['bulgarian'], 'dumbbell-step-ups': ['stepup'],
+    'bodyweight-walking-lunge': ['lunge'], 'dumbbell-lunges': ['lunge', { w: 'db' }], 'dumbbell-rear-lunge': ['lunge', { w: 'db' }], 'split-squats': ['bulgarian'], 'dumbbell-step-ups': ['stepup', { nw: true }],
     'butt-lift-bridge': ['bridge'], 'single-leg-glute-bridge': ['bridge', { single: true }], 'barbell-hip-thrust': ['hipthrust'], 'glute-kickback': ['kickquad'], 'one-legged-cable-kickback': ['kickcable'],
     'leg-extensions': ['legext'], 'lying-leg-curls': ['legcurllying'], 'seated-leg-curl': ['legcurlseated'], 'ball-leg-curl': ['ballcurl'],
     'standing-calf-raises': ['calf'], 'standing-dumbbell-calf-raise': ['calf', { w: 'db' }], 'seated-calf-raise': ['calfseated'],
@@ -758,17 +772,17 @@
     'jump-rope': ['rope'],
     'double-unders': ['rope', {"fast":true}],
     'ab-wheel-rollout': ['roller'],
-    'ball-crunch': ['crunch'],
-    'ball-bridge': ['bridge'],
-    'ball-pike': ['pike'],
-    'trx-row': ['invrow'],
-    'trx-chest-press': ['pushup'],
-    'trx-curl': ['invrow'],
+    'ball-crunch': ['ballcrunch'],
+    'ball-bridge': ['ballbridge'],
+    'ball-pike': ['ballpike'],
+    'trx-row': ['invrow', { trx: true }],
+    'trx-chest-press': ['trxpress'],
+    'trx-curl': ['invrow', { trx: true }],
     'trx-hamstring-curl': ['ballcurl'],
     'step-up-home': ['stepup', {"nw":true}],
     'step-bench-dip': ['benchdip'],
     'step-calf-raise': ['calf'],
-    'step-knee-raise': ['highknees'],
+    'step-knee-raise': ['stepup', { nw: true }],
     'incline-push-up-step': ['pushup', {"incline":true}],
     'glute-bridge-march': ['bridge'],
     'wall-push-up': ['pushup', {"incline":true}],

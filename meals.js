@@ -63,13 +63,14 @@
   document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest('.rc-emo,.rc-hero')) t.classList.add('on'); }, true);
 
   /* ---------- Produit « recette » pour le journal ---------- */
-  function asProduct(r) {
+  // m : portion adaptée à l'objectif (même quantité que celle affichée sur la fiche recette)
+  function asProduct(r, m) {
     const k = 100 / r.g;
-    return { key: 'rcp-' + r.id, code: '', name: r.n, brand: 'Recette', qty: '', image: '', unit: 'g', portions: [{ label: 'portion', g: r.g }], nutri: '',
+    return { key: 'rcp-' + r.id, code: '', name: r.n, brand: 'Recette', qty: '', image: '', unit: 'g', portions: [{ label: 'portion', g: Math.round(r.g * (m || 1)) }], nutri: '',
       per100: { kcal: r.kcal * k, p: r.p * k, c: r.c * k, f: r.f * k, sugar: null, sfat: null, fiber: null, salt: null }, hasNutri: true, source: 'recipe',
       ing: r.ing.map(([x]) => ingName(x)).join(', '), ingTags: [], additives: [], labels: [], analysis: [], traces: [], allergens: [] };
   }
-  function addToJournal(r, meal) { A.openProduct(asProduct(r), { meal: meal || A.defaultMeal() }); }
+  function addToJournal(r, meal, m) { A.openProduct(asProduct(r, m), { meal: meal || A.defaultMeal() }); }
 
   /* ---------- Calories restantes ---------- */
   function remaining() {
@@ -166,7 +167,7 @@
       '<div class="rc-hero' + (r.ph ? ' ph' : '') + '"><span aria-hidden="true">' + r.emoji + '</span>' + (r.ph ? '<img src="' + phUrl(r.ph, 800, 460) + '" alt="' + esc(r.n) + '" decoding="async">' : '') + '</div><h2 class="rc-title">' + esc(r.n) + '</h2>' +
       '<div class="tags"><span class="tag">' + ic('i-clock', 'sm') + ' ' + r.time + ' min</span><span class="tag">' + ['', 'Facile', 'Moyen', 'Difficile'][r.lvl] + '</span>' + (DIETTXT[r.diet] ? '<span class="tag">' + DIETTXT[r.diet] + '</span>' : '') + '</div>' +
       '<div class="tiles"><div class="tile"><b class="num">' + fk(r.kcal * m) + '</b><span>kcal</span></div><div class="tile"><b class="num" style="color:var(--prot)">' + Math.round(r.p * m) + ' g</b><span>Protéines</span></div><div class="tile"><b class="num" style="color:var(--carb)">' + Math.round(r.c * m) + ' g</b><span>Glucides</span></div><div class="tile"><b class="num" style="color:var(--fat)">' + Math.round(r.f * m) + ' g</b><span>Lipides</span></div></div>' +
-      '<p class="hint center">Pour ' + mtxt(m) + ' (' + fk(r.g * m) + ' g)</p>' +
+      '<p class="hint center">' + (m === 1 ? 'Pour 1 personne · ' + fk(r.g) + ' g' : 'Ta portion : ' + fk(r.g * m) + ' g (' + String(m).replace('.', ',') + ' × la recette), adaptée à ton objectif') + '</p>' +
       '<div class="rc-sec"><div class="rc-sec-h"><h3>Ingrédients</h3><div class="amt sm"><button data-rr="minus" aria-label="Moins de personnes">' + ic('i-minus') + '</button><b id="rcPpl"></b><button data-rr="plus" aria-label="Plus de personnes">' + ic('i-plus') + '</button></div></div><ul class="rc-ing" id="rcIng"></ul></div>' +
       '<div class="rc-sec"><h3>Préparation</h3><ol class="steps">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></div>' +
       (r.has.length ? '<p class="hint">Contient : ' + r.has.filter(h => RB.TAGL[h] && !['m', 'f', 's'].includes(h)).map(h => RB.TAGL[h]).join(', ') + '</p>' : '') +
@@ -183,7 +184,7 @@
       if (a === 'minus') { ppl = Math.max(1, ppl - 1); draw(); }
       else if (a === 'plus') { ppl = Math.min(12, ppl + 1); draw(); }
       else if (a === 'fav') { const c = ck(); c.favs = c.favs || []; const i = c.favs.indexOf(id); if (i >= 0) c.favs.splice(i, 1); else c.favs.push(id); touch(); draw(); toast(i >= 0 ? 'Retirée des favoris' : 'Ajoutée aux favoris'); }
-      else if (a === 'add') addToJournal(r);
+      else if (a === 'add') addToJournal(r, null, m);
     });
     draw();
   }

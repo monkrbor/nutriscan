@@ -72,10 +72,32 @@
     if (e.u === 's') return { sets: 3, reps: lvl === 1 ? 30 : lvl === 2 ? 40 : 50, rest: 45 };
     if (e.pat === 'cond') return { sets: g === 'fat' ? 4 : 3, reps: '12-15', rest: 30 };
     if (e.pat === 'core') return { sets: 3, reps: '12-15', rest: 45 };
+    // sans charge, 4 à 6 répétitions d'un exercice facile (pompes, fentes…) ne font pas travailler la force
+    if (g === 'strength' && e.lvl === 1 && !usesKg(e)) return { sets: 3, reps: '8-12', rest: 90 };
     if (g === 'strength') return comp && slotIdx < 3 ? { sets: lvl === 1 ? 4 : 5, reps: '4-6', rest: 150 } : { sets: 3, reps: '8-10', rest: 90 };
     if (g === 'muscle') return comp ? { sets: lvl === 1 ? 3 : 4, reps: '8-12', rest: 90 } : { sets: 3, reps: '10-15', rest: 60 };
     if (g === 'fat') return { sets: 3, reps: comp ? '10-12' : '12-15', rest: 45 };
     return { sets: lvl === 1 ? 2 : 3, reps: '12-15', rest: 45 };
+  }
+  // Durée estimée d'une séance en minutes : temps d'effort + repos + 45 s pour changer d'exercice
+  const workSec = (e, it) => { const m = String(it.reps).match(/(\d+)(?:\s*-\s*(\d+))?/), n = m ? (+m[1] + +(m[2] || m[1])) / 2 : 10; return e.u === 'm' ? n * 60 : e.u === 's' ? n : n * 3.5; };
+  const estimate = items => items.reduce((t, it) => { const e = EXM[it.ex]; return e ? t + (e.u === 'm' ? workSec(e, it) : it.sets * (workSec(e, it) + (it.rest || 0))) + 45 : t; }, 0) / 60;
+  // Ajuste séries, cardio de fin et nombre d'exercices pour tenir dans la durée choisie
+  function fitTime(items, dur, keep) {
+    for (let guard = 0; guard < 60 && estimate(items) > dur * 1.1; guard++) {
+      const acc = items.slice(2).reverse().find(it => EXM[it.ex].u !== 'm' && it.sets > 2);
+      const fin = items.find(it => EXM[it.ex].u === 'm' && it.reps > 6);
+      if (acc) acc.sets--;
+      else if (fin) fin.reps -= 2;
+      else if (items.length > 3 && items.some(it => !it.finisher && !keep.has(it))) items.splice(items.map(it => !it.finisher && !keep.has(it)).lastIndexOf(true), 1);
+      else { const any = items.find(it => EXM[it.ex].u !== 'm' && it.sets > 2); if (!any) break; any.sets--; }
+    }
+    for (let guard = 0; guard < 30 && estimate(items) < dur * 0.8; guard++) {
+      const low = items.filter(it => EXM[it.ex].u !== 'm' && it.sets < 5).sort((a, b) => a.sets - b.sets)[0];
+      if (!low) break;
+      low.sets++;
+    }
+    return items;
   }
   function splitKeys(p) {
     const n = (p.days || []).length || 3, lvl = p.level || 1, heavy = p.goal === 'muscle' || p.goal === 'strength';
@@ -85,6 +107,7 @@
     if (n === 5) return ['PU', 'PL', 'LG', 'UA', 'LB'];
     return ['PU', 'PL', 'LG', 'PU', 'PL', 'LG'];
   }
+  const FOCUS_PAT = { upper: ['push_h', 'pull_h'], lower: ['squat', 'lunge'], glutes: ['glute'], arms: ['bi', 'tri'], abs: ['core'] };
   function focusSlots(slots, f) {
     const add = { upper: ['push_h', 'pull_h'], lower: ['squat', 'lunge'], glutes: ['glute', 'glute'], arms: ['bi', 'tri'], abs: ['core'] }[f];
     return add ? slots.slice(0, 3).concat(add, slots.slice(3)) : slots;
@@ -95,7 +118,7 @@
     const cardioFinish = (p.goal === 'fat' || p.goal === 'fit') && p.dur >= 30;
     const seen = {};
     const sessions = keys.map((k, si) => {
-      const def = SPLITS[k], used = new Set();
+      const def = SPLITS[k], used = new Set(), keep = new Set();
       let slots = focusSlots(def[2], p.focus);
       const items = [];
       for (let i = 0; i < slots.length && items.length < nEx - (cardioFinish ? 1 : 0); i++) {
@@ -103,12 +126,21 @@
         const e = pick(slots[i], p, used, turn);
         if (!e) continue;
         used.add(e.id);
-        items.push(Object.assign({ ex: e.id }, scheme(e, p, items.length)));
+        const it = Object.assign({ ex: e.id }, scheme(e, p, items.length));
+        if (FOCUS_PAT[p.focus] && FOCUS_PAT[p.focus].includes(e.pat)) keep.add(it);
+        items.push(it);
+      }
+      // peu d'exercices possibles (douleurs, pas de matériel) : on complète avec du gainage et du cardio
+      for (const q of ['core', 'cond', 'cardio']) {
+        if (items.length >= Math.min(4, nEx - (cardioFinish ? 1 : 0))) break;
+        const e = pick(q, p, used, si);
+        if (e) { used.add(e.id); items.push(Object.assign({ ex: e.id }, scheme(e, p, items.length))); }
       }
       if (cardioFinish) {
         const c = pick(p.goal === 'fat' && si % 2 === 0 ? 'cond' : 'cardio', p, used, si);
         if (c) items.push(Object.assign({ ex: c.id, finisher: true }, scheme(c, p, 9)));
       }
+      fitTime(items, p.dur || 45, keep);
       const same = keys.filter(x => x === k).length > 1;
       return { key: String.fromCharCode(65 + si), name: def[0] + (same ? ' ' + (keys.slice(0, si + 1).filter(x => x === k).length) : ''), focus: def[1], items };
     });

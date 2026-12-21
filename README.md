@@ -177,7 +177,7 @@ Profil → À propos et confidentialité → **Contacter l'équipe / Suggestion*
 | App | HTML, CSS et JavaScript simples, **sans framework et sans étape de construction**. Web-app installable (PWA). |
 | Hébergement | GitHub Pages (gratuit) |
 | Comptes et sauvegarde | Supabase : connexion e-mail ou Google, base Postgres avec sécurité ligne par ligne (RLS) |
-| Produits | API publique d'Open Food Facts, plus 73 aliments courants intégrés |
+| Produits | API publique d'Open Food Facts, plus 75 aliments courants intégrés |
 | Scan | `BarcodeDetector` du navigateur ; sinon [barcode-detector](https://www.npmjs.com/package/barcode-detector) (ZXing) ou [html5-qrcode](https://www.npmjs.com/package/html5-qrcode), chargés à la demande |
 | Rappels | Web Push (VAPID) envoyé par une fonction Supabase (`supabase/functions/rappels`), lancée toutes les 15 minutes par `pg_cron` |
 | Hors connexion | Service worker (`sw.js`) |
