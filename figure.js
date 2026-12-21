@@ -351,7 +351,7 @@
     { hip: [X - 12, AY - 44], t: 162, a1: [-30, -20], l1: { to: [X + 2, AY], s: 1 } },
     { hip: [X - 2, AY - 80], t: 176, a1: [120, 130], l1: [8, 4, 120] },
     { hip: [X - 2, AY - 90], t: 170, a1: [90, 40], l1: [110, -10, 60] },
-    { hip: [X - 2, AY - 70], t: 178, a1: [120, 120], l1: [6, 2, 115] }] });
+    { hip: [X - 2, AY - 70], t: 178, a1: [120, 120], l1: [40, -10, 95] }] }); // genoux déjà fléchis : la réception ne passe pas sous le sol
   T.legpress = o => o && o.calf ? { props: [{ type: 'seat', x: 76, y: 118, w: 40, back: 228 }, { type: 'platform', at: 'to1', a: 40 }], dur: 800, hold: 300, frames: [
     { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [126, 88], s: -1, ft: 128 } },
     { hip: [78, 112], t: 228, a1: [10, 60], l1: { to: [126, 88], s: -1, ft: 162 } }] } : { props: [{ type: 'seat', x: 76, y: 118, w: 40, back: 228 }, { type: 'platform', at: 'an1', a: 40 }], dur: 1100, frames: [

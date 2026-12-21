@@ -229,6 +229,7 @@ sw.js             Mode hors ligne
 admin.html/.js    Panneau d'administration
 supabase.sql      Tables et règles de sécurité de la base
 supabase/         Fonction « rappels »
+tests/           Tests automatiques (node tests/run.js)
 android/          Appli Android (APK)
 installer.html    Page d'installation pas à pas
 ```
@@ -319,11 +320,20 @@ Pas de framework, pas de compilation : on modifie un fichier `.js`, on recharge 
 | Changer la base | `supabase.sql` | Écris le changement pour qu'il puisse être relancé (`create … if not exists`, `add column if not exists`), puis relance tout le script dans le SQL Editor. |
 | Traduire un nouveau texte | `i18n-en.js` et `i18n-ar.js` | Dans l'objet `t`, ajoute `"Texte français":"Translation"`. Les nombres s'écrivent `#` : `"# repas aujourd’hui":"# meals today"`. Respecte exactement l'apostrophe utilisée dans le code (`’` ou `'`). |
 
-Avant d'envoyer une modification :
+Avant d'envoyer une modification, lance les tests (il faut seulement [Node.js](https://nodejs.org), rien à installer) :
 
 ```bash
-for f in *.js; do node --check "$f" || echo "Erreur dans $f"; done
+node tests/run.js
 ```
+
+Ils vérifient en 3 secondes :
+- que tous les fichiers `.js` n'ont pas d'erreur de syntaxe ;
+- que chaque exercice est complet, a un nom unique et une animation qui reste dans le cadre et ne traverse pas le sol ;
+- que le programme de sport respecte, sur des milliers de profils, le niveau, les douleurs, le matériel et le point fort choisis ;
+- que les recettes et les aliments n'ont ni porc, ni alcool, ni sang, ni gélatine, et que leurs valeurs et étiquettes sont justes ;
+- que chaque exercice, recette et aliment est traduit en anglais et en arabe.
+
+Un ✗ montre ce qui ne va pas. Les mêmes tests tournent tout seuls sur GitHub à chaque envoi (onglet **Actions**). Tu ajoutes un test dans `tests/run.js` avec `test('nom', fail => { … })`.
 
 Puis ouvre l'app en local, en français, en anglais et en arabe, et vérifie l'écran touché. La console du navigateur (F12) ne doit afficher aucune erreur rouge.
 
