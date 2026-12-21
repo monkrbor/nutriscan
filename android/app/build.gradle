@@ -1,4 +1,4 @@
-// NutriScan pour Android : ouvre l'appli web en plein écran dans Chrome (Trusted Web Activity).
+// NutriScan pour Android : ouvre l’appli web en plein écran dans Chrome (Trusted Web Activity). Construit par GitHub Actions.
 plugins {
     id 'com.android.application'
 }

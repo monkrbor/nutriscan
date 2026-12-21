@@ -1,9 +1,10 @@
-# Construit l'application Android (APK) et la publie dans la release « android ».
+# Construit l'application Android (APK) et la publie dans la release « apk » (lien : releases/latest/download/NutriScan.apk).
+# Attention : chaque construction crée une nouvelle clé de signature. Pour mettre à jour, il faut désinstaller l'ancienne appli.
 name: APK Android
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**']
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,6 @@ jobs:
           NOTES="Application Android de NutriScan (version 1.${{ github.run_number }}). Mode d'emploi : https://monkrbor.github.io/nutriscan/installer.html
 
           Empreinte SHA-256 : $KS_FP"
-          if gh release view android >/dev/null 2>&1; then gh release edit android --notes "$NOTES"
-          else gh release create android --title "NutriScan pour Android" --notes "$NOTES"; fi
-          gh release upload android NutriScan.apk assetlinks.json --clobber
+          if gh release view apk >/dev/null 2>&1; then gh release edit apk --notes "$NOTES" --latest
+          else gh release create apk --target "$GITHUB_SHA" --title "NutriScan pour Android" --notes "$NOTES" --latest; fi
+          gh release upload apk NutriScan.apk assetlinks.json --clobber

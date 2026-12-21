@@ -237,7 +237,7 @@
   const doPush = () => sync({ push: true });
 
   /* ---------- Statistiques et rapports d'erreurs (seulement avec l'accord de l'utilisateur) ---------- */
-  const VERSION = '3.3.2';
+  const VERSION = '3.3.3';
   const TQ_KEY = 'nutriscan.tq';
   let TQ = store.get(TQ_KEY, []);
   let consent = store.get('nutriscan.consent', null); // true, false, ou null = pas encore demandé
@@ -1703,6 +1703,8 @@
   async function checkMessages() {
     if (!C.enabled || !C.session || !navigator.onLine) return;
     lastMsgCheck = Date.now();
+    // Dernière ouverture de l'appli, pour le panneau admin (la date de connexion de Supabase ne change qu'à la saisie du mot de passe)
+    C.req('/rest/v1/backups?user_id=eq.' + C.session.user.id, { method: 'PATCH', auth: true, headers: { Prefer: 'return=minimal' }, body: { seen_at: new Date().toISOString() } }).catch(() => {});
     try {
       const me = C.session.user.id;
       const [msgs, reads] = await Promise.all([

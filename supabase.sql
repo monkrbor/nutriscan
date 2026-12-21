@@ -19,6 +19,9 @@ create table if not exists public.backups (
   updated_at timestamptz not null default now()
 );
 
+-- Dernière ouverture de l'appli (mise à jour par l'appli toutes les 10 minutes d'utilisation au plus)
+alter table public.backups add column if not exists seen_at timestamptz;
+
 -- 2. Anciennes versions (une toutes les 6 h maximum, 30 gardées par utilisateur)
 create table if not exists public.backup_history (
   id bigserial primary key,
@@ -219,7 +222,8 @@ drop function if exists private.admin_users();
 create function private.admin_users()
 returns table (id uuid, email text, provider text, created_at timestamptz, last_sign_in_at timestamptz, banned_until timestamptz,
                name text, entries_count int, updated_at timestamptz, consent_at timestamptz, note text, flagged boolean,
-               days_tracked int, last_day text, first_kg numeric, last_kg numeric, goal_kg numeric, goal text, kcal_goal numeric, data_size int)
+               days_tracked int, last_day text, first_kg numeric, last_kg numeric, goal_kg numeric, goal text, kcal_goal numeric, data_size int,
+               last_seen timestamptz)
 language plpgsql stable security definer set search_path = public, auth as $$
 begin
   if not public.is_admin() then raise exception 'Accès réservé à l''administrateur'; end if;
@@ -230,11 +234,13 @@ begin
            (select max(e->>'date') from jsonb_array_elements(case when jsonb_typeof(b.data->'entries') = 'array' then b.data->'entries' else '[]'::jsonb end) e),
            public.ns_num(b.data->'weights'->0->>'kg'), public.ns_num(b.data->'weights'->-1->>'kg'),
            public.ns_num(b.data->'profile'->>'goalWeight'), (b.data->'profile'->>'goal')::text, public.ns_num(b.data->'goals'->>'kcal'),
-           octet_length(b.data::text)
+           octet_length(b.data::text),
+           -- vraie dernière activité : connexion, ouverture de l'appli, sauvegarde ou renouvellement de session
+           greatest(u.last_sign_in_at, b.seen_at, b.updated_at, (select max(se.updated_at) from auth.sessions se where se.user_id = u.id))
     from auth.users u
     left join public.backups b on b.user_id = u.id
     left join public.user_admin a on a.user_id = u.id
-    order by coalesce(b.updated_at, u.last_sign_in_at, u.created_at) desc;
+    order by greatest(u.last_sign_in_at, b.seen_at, b.updated_at, u.created_at) desc;
 end $$;
 
 create or replace function private.admin_set_ban(target uuid, ban boolean) returns void
@@ -265,7 +271,8 @@ drop function if exists public.admin_users();
 create function public.admin_users()
 returns table (id uuid, email text, provider text, created_at timestamptz, last_sign_in_at timestamptz, banned_until timestamptz,
                name text, entries_count int, updated_at timestamptz, consent_at timestamptz, note text, flagged boolean,
-               days_tracked int, last_day text, first_kg numeric, last_kg numeric, goal_kg numeric, goal text, kcal_goal numeric, data_size int)
+               days_tracked int, last_day text, first_kg numeric, last_kg numeric, goal_kg numeric, goal text, kcal_goal numeric, data_size int,
+               last_seen timestamptz)
 language sql stable security invoker set search_path = public as $$ select * from private.admin_users() $$;
 create or replace function public.admin_set_ban(target uuid, ban boolean) returns void
 language sql security invoker set search_path = public as $$ select private.admin_set_ban(target, ban) $$;

@@ -10,6 +10,11 @@
   const day = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
   const dt = s => { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
   const short = s => { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  // Dernière activité réelle : la plus récente des dates connues (connexion, ouverture de l'appli, sauvegarde)
+  const lastSeen = u => new Date(Math.max(...[u.last_seen, u.updated_at, u.last_sign_in_at, u.created_at].map(d => +new Date(d || 0) || 0)));
+  // Quantité d'un aliment noté : en portions (avec le poids) ou en grammes / ml
+  const qtyText = e => e.unitIdx > 0 ? n1(e.amount) + ' ' + (e.amount > 1 ? 'portions' : 'portion') + ' (' + fk(e.grams) + ' ' + (e.unit === 'ml' ? 'ml' : 'g') + ')'
+    : n1(e.amount) + ' ' + (e.unit || 'g');
   const ago = s => {
     if (!s) return '—';
     const m = Math.round((Date.now() - new Date(s).getTime()) / 60000);
@@ -21,7 +26,11 @@
   const TYPE_LABEL = {
     app_open: 'Ouverture de l’appli', scan_start: 'Caméra ouverte', scan_ok: 'Scan réussi', scan_unknown: 'Produit introuvable', scan_offline: 'Scan hors ligne', scan_cancel: 'Scan abandonné',
     search: 'Recherche', product_add: 'Aliment ajouté', login: 'Connexion', login_start: 'Début de connexion', signup: 'Création de compte', consent: 'Accord pour le suivi',
-    error: 'Erreur', camera_error: 'Erreur caméra', camera_black: 'Caméra noire', sync_error: 'Erreur de synchro'
+    error: 'Erreur', camera_error: 'Erreur caméra', camera_black: 'Caméra noire', sync_error: 'Erreur de synchro',
+    accent: 'Couleur changée', lang: 'Langue changée', feedback: 'Message envoyé', install_help: 'Aide à l’installation ouverte', install_prompt: 'Proposition d’installation',
+    installed: 'Appli installée', meal_prefs: 'Goûts repas remplis', meal_week: 'Menu de la semaine créé', motiv: 'Motivation ouverte', motiv_badges: 'Badges consultés',
+    motiv_report: 'Bilan de la semaine ouvert', remind_on: 'Rappels activés', remind_off: 'Rappels désactivés', sport_plan: 'Programme sport créé',
+    sport_start: 'Séance commencée', sport_done: 'Séance terminée'
   };
   let users = [], events = [], messages = [], reads = [], feedback = [], owner = {}, view = 'overview', current = null, ufilter = 'all', afilter = 'all', toastT;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
@@ -133,7 +142,7 @@
       const h = (H - top - bottom) * v / max, x = slot * i + (slot - bw) / 2;
       if (v > 0) s += '<rect x="' + x.toFixed(1) + '" y="' + (H - bottom - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, h).toFixed(1) + '" rx="4" fill="' + color + '"><title>' + esc(days[i] + ' : ' + v) + '</title></rect>';
       if (v > 0) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - bottom - h - 3).toFixed(1) + '" text-anchor="middle">' + v + '</text>';
-      if (i % 2 === 0 || n <= 7) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + days[i].slice(8) + '/' + days[i].slice(5, 7) + '</text>';
+      if ((n - 1 - i) % 2 === 0 || n <= 7) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + days[i].slice(8) + '/' + days[i].slice(5, 7) + '</text>';
     });
     return '<div class="bars">' + s + '</svg></div>';
   }
@@ -145,7 +154,7 @@
     const errs = e7.filter(e => ERR_TYPES.includes(e.type)).length;
     const devices = new Set(e7.map(e => e.device)).size;
     const newU = users.filter(u => new Date(u.created_at) > d7).length;
-    const active = users.filter(u => new Date(u.updated_at || u.last_sign_in_at || 0) > d7).length;
+    const active = users.filter(u => lastSeen(u) > d7).length;
     const days = Array.from({ length: 14 }, (_, i) => day(now - (13 - i) * 864e5));
     const act = days.map(d => new Set(events.filter(e => day(e.created_at) === d).map(e => e.device)).size);
     const errd = days.map(d => events.filter(e => ERR_TYPES.includes(e.type) && day(e.created_at) === d).length);
@@ -285,7 +294,6 @@
     const el = $('#list'); if (!el) return;
     const q = ($('#q') && $('#q').value.trim().toLowerCase()) || '';
     const d7 = Date.now() - 7 * 864e5, d14 = Date.now() - 14 * 864e5;
-    const lastSeen = u => new Date(u.updated_at || u.last_sign_in_at || u.created_at || 0);
     const list = users.filter(u => {
       if (q && !(String(u.name || '') + ' ' + String(u.email || '')).toLowerCase().includes(q)) return false;
       if (ufilter === 'active') return lastSeen(u) > d7;
@@ -345,7 +353,7 @@
       '<div><b>' + pl(st.cur, 'jour') + '</b><span>série en cours (record ' + st.best + ')</span></div>' +
       '<div><b>' + kg(st.lastW && st.lastW.kg) + '</b><span>' + (dk != null && st.w.length > 1 ? sgn(dk) + ' kg depuis le ' + ddmm(st.first.date) : 'poids actuel') + '</span></div>' +
       '<div><b>' + (a7.length ? fk(st.avg(a7, 'kcal')) : '—') + '</b><span>kcal / jour (7 j) · objectif ' + fk(G.kcal) + '</span></div>' +
-      '<div><b>' + esc(ago(u.updated_at || u.last_sign_in_at)) + '</b><span>dernière activité</span></div></div></section>' +
+      '<div><b>' + esc(ago(lastSeen(u))) + '</b><span>dernière activité</span></div></div></section>' +
       '<nav class="nav sub" aria-label="Sections du compte">' + UTABS.map(t => '<button data-ut="' + t[0] + '"' + (utab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('') + '</nav>' +
       '<div id="utab">' + (b || utab === 'account' || utab === 'activity' || utab === 'backups' ? tabHTML() : '<section class="panel"><p class="empty-d">Pas encore de sauvegarde pour ce compte : il n’a rien enregistré en ligne.</p></section>') + '</div>';
   }
@@ -388,7 +396,7 @@
         (ents.length ? MEALS.map(([m, label]) => {
           const list = ents.filter(e => (e.meal || 'snack') === m); if (!list.length) return '';
           return '<div class="sec"><h3>' + label + ' · ' + fk(list.reduce((a, e) => a + (+e.kcal || 0), 0)) + ' kcal</h3><div class="tbl"><table><thead><tr><th>Aliment</th><th class="num">kcal</th><th class="num">Prot.</th><th class="num">Gluc.</th><th class="num">Lip.</th></tr></thead><tbody>' +
-            list.map(e => '<tr><td class="food">' + esc(e.name) + (e.pending ? ' <span class="chip2 orange">scanné hors ligne</span>' : '') + '<small>' + esc([e.brand, e.key === 'quick' ? 'ajout rapide' : n1(e.amount) + ' ' + (e.unit || 'g') + (e.grams && e.unit !== 'g' && e.unit !== 'ml' ? ' (' + fk(e.grams) + ' g)' : '')].filter(Boolean).join(' · ')) + '</small></td><td class="num">' + fk(e.kcal) + '</td><td class="num">' + fk(e.p) + ' g</td><td class="num">' + fk(e.c) + ' g</td><td class="num">' + fk(e.f) + ' g</td></tr>').join('') +
+            list.map(e => '<tr><td class="food">' + esc(e.name) + (e.pending ? ' <span class="chip2 orange">scanné hors ligne</span>' : '') + '<small>' + esc([e.brand, e.key === 'quick' ? 'ajout rapide' : qtyText(e)].filter(Boolean).join(' · ')) + '</small></td><td class="num">' + fk(e.kcal) + '</td><td class="num">' + fk(e.p) + ' g</td><td class="num">' + fk(e.c) + ' g</td><td class="num">' + fk(e.f) + ' g</td></tr>').join('') +
             '</tbody></table></div></div>';
         }).join('') : '<p class="empty-d">Rien de noté ce jour-là.</p>') +
         (ex.length ? '<div class="sec"><h3>Activités</h3>' + ex.map(x => '<div class="kv"><span>' + esc(x.name || 'Activité') + (x.minutes ? ' · ' + x.minutes + ' min' : '') + '</span><b>−' + fk(x.kcal) + ' kcal</b></div>').join('') + '</div>' : '') + '</section>' +
@@ -459,7 +467,8 @@
       const banned = isBanned(u);
       return '<div class="two"><section class="panel"><h2>Compte</h2>' +
         '<div class="kv"><span>E-mail</span><b>' + esc(u.email) + '</b></div><div class="kv"><span>Connexion</span><b>' + (u.provider === 'google' ? 'Google' : 'E-mail et mot de passe') + '</b></div>' +
-        '<div class="kv"><span>Inscription</span><b>' + esc(dt(u.created_at)) + '</b></div><div class="kv"><span>Dernière connexion</span><b>' + esc(dt(u.last_sign_in_at)) + '</b></div>' +
+        '<div class="kv"><span>Inscription</span><b>' + esc(dt(u.created_at)) + '</b></div><div class="kv"><span>Dernière activité</span><b>' + esc(dt(lastSeen(u))) + '</b></div>' +
+        '<div class="kv"><span>Dernière saisie du mot de passe</span><b>' + esc(dt(u.last_sign_in_at)) + '</b></div>' +
         '<div class="kv"><span>Dernière sauvegarde</span><b>' + esc(dt(u.updated_at)) + '</b></div><div class="kv"><span>Accord sauvegarde en ligne</span><b>' + esc(u.consent_at ? dt(u.consent_at) : 'non enregistré') + '</b></div>' +
         '<div class="kv"><span>Dernier appareil</span><b>' + (uev.length ? esc(device((uev[0] || {}).ua) || '—') : '<span class="hint">à sa prochaine ouverture</span>') + '</b></div>' +
         (uev.length ? '<div class="kv"><span>Tous les appareils</span><b>' + esc([...new Set(uev.map(e => device(e.ua)).filter(Boolean))].join(', ') || '—') + '</b></div>' : '') +
@@ -489,7 +498,7 @@
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const meal = Object.fromEntries(MEALS);
     const rows = [['Date', 'Repas', 'Aliment', 'Marque', 'Quantité', 'Unité', 'Grammes', 'kcal', 'Protéines (g)', 'Glucides (g)', 'Lipides (g)']];
-    (d.entries || []).slice().sort((a, c) => (a.date + String(a.ts || 0)).localeCompare(c.date + String(c.ts || 0))).forEach(e => rows.push([e.date, meal[e.meal] || e.meal, e.name, e.brand, e.key === 'quick' ? '' : num(e.amount), e.key === 'quick' ? '' : e.unit, num(e.grams), num(e.kcal), num(e.p), num(e.c), num(e.f)]));
+    (d.entries || []).slice().sort((a, c) => (a.date + String(a.ts || 0)).localeCompare(c.date + String(c.ts || 0))).forEach(e => rows.push([e.date, meal[e.meal] || e.meal, e.name, e.brand, e.key === 'quick' ? '' : num(e.amount), e.key === 'quick' ? '' : (e.unitIdx > 0 ? 'portion' : e.unit), num(e.grams), num(e.kcal), num(e.p), num(e.c), num(e.f)]));
     (d.weights || []).forEach(w => rows.push([w.date, 'Pesée', '', '', num(w.kg), 'kg', '', '', '', '', '']));
     Object.entries(d.water || {}).forEach(([k, v]) => rows.push([k, 'Eau', '', '', num(v), 'ml', '', '', '', '', '']));
     (d.exercises || []).forEach(x => rows.push([x.date, 'Activité', x.name, '', num(x.minutes), 'min', '', '-' + num(x.kcal), '', '', '']));

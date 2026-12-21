@@ -55,8 +55,20 @@
   <!-- iPhone / iPad -->
   <section class="card hide" id="ios">
     <h2>Installer sur iPhone / iPad</h2>
-    <p class="muted">Ajoute NutriScan à ton écran d'accueil. L'icône ouvre l'appli en plein écran, comme une vraie application.</p>
-    <a class="btn" href="nutriscan.mobileconfig" id="iosBtn">
+    <p class="muted">Ajoute NutriScan à ton écran d'accueil. L'icône ouvre l'appli en plein écran, comme une vraie application. Deux façons, au choix.</p>
+
+    <h3>1. La plus simple : avec Safari</h3>
+    <ol class="steps">
+      <li>Ouvre cette page dans <b>Safari</b> (l'appli avec la boussole bleue). Pas Chrome, pas Instagram, pas TikTok.</li>
+      <li>En bas de l'écran, touche le bouton <b>Partager</b> : le carré avec une flèche vers le haut. Sur iPad, il est en haut à droite.</li>
+      <li>Fais défiler vers le bas et touche <b>«&nbsp;Sur l'écran d'accueil&nbsp;»</b>. Si tu ne le vois pas, touche <b>Modifier les actions</b> et ajoute-le.</li>
+      <li>Touche <b>Ajouter</b> en haut à droite.</li>
+      <li>Ferme Safari. Sur ton écran d'accueil, touche la nouvelle icône verte <b>NutriScan</b>. 🎉</li>
+    </ol>
+    <div class="note">💡 Ouvre toujours NutriScan avec son icône, pas avec Safari : c'est obligatoire sur iPhone pour recevoir les rappels.</div>
+
+    <h3>2. Avec un profil (si la 1 ne marche pas)</h3>
+    <a class="btn ghost" href="nutriscan.mobileconfig" id="iosBtn">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       Installer sur iPhone
     </a>
@@ -77,7 +89,7 @@
     <p class="muted">Deux façons, au choix : télécharger l'application (fichier APK) ou l'installer directement depuis Chrome.</p>
 
     <h3>1. Télécharger l'application (APK)</h3>
-    <a class="btn" href="https://github.com/monkrbor/nutriscan/releases/download/android/NutriScan.apk" id="apkBtn">
+    <a class="btn" href="https://github.com/monkrbor/nutriscan/releases/latest/download/NutriScan.apk" id="apkBtn">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       Télécharger NutriScan.apk
     </a>
@@ -90,6 +102,7 @@
       <li>Touche <b>Ouvrir</b> : NutriScan est maintenant dans tes applications. Connecte-toi avec ton compte. 🎉</li>
     </ol>
     <div class="note">⚠️ Ces avertissements sont normaux pour une appli qui ne vient pas du Play Store. L'application ouvre NutriScan avec Chrome : ton compte et tes données restent les mêmes. Tu peux la désinstaller à tout moment comme n'importe quelle appli.</div>
+    <div class="note">❓ Android affiche «&nbsp;Application non installée&nbsp;» ? Une ancienne version est déjà là. Désinstalle NutriScan (appui long sur l'icône → <b>Désinstaller</b>), puis recommence. Tes données ne sont pas perdues : elles sont sauvegardées sur ton compte.</div>
 
     <h3>2. Ou sans fichier, avec Chrome</h3>
     <button class="btn ghost" id="androidBtn">
@@ -111,6 +124,21 @@
     <a class="btn" href="./">Ouvrir NutriScan</a>
     <p class="muted" style="margin-top:14px">Pour l'installer sur ton téléphone, ouvre cette adresse dessus :</p>
     <p style="word-break:break-all"><b>monkrbor.github.io/nutriscan/installer.html</b></p>
+    <p class="muted">Ou vise ce code avec l'appareil photo de ton téléphone :</p>
+    <p class="center"><img src="docs/images/qr-installer.svg" width="180" height="180" alt="Code QR vers la page d'installation" style="border-radius:12px"></p>
+  </section>
+
+  <!-- Premiers pas, pour tout le monde -->
+  <section class="card" id="start">
+    <h2>Et après ? Les premiers pas</h2>
+    <ol class="steps">
+      <li><b>Crée ton compte</b> : « Créer un compte avec mon e-mail » (ou Google). Coche la case des conditions. Ton compte garde tes données si tu changes de téléphone.</li>
+      <li><b>Réponds aux questions</b> : prénom, objectif (perdre, garder ou prendre du poids), âge, taille, poids. L'appli calcule tes calories et protéines pour la journée.</li>
+      <li><b>Note ce que tu manges</b> : touche le gros bouton rond en bas pour <b>scanner le code-barres</b> d'un produit, ou le <b>+</b> d'un repas pour chercher un aliment (pomme, riz, poulet…).</li>
+      <li><b>Regarde le cercle vert</b> du Journal : il montre les calories qu'il te reste pour aujourd'hui.</li>
+      <li><b>Active les rappels</b> : Profil → Rappels → Activer, puis <b>Tester</b>. Une notification doit arriver en quelques secondes.</li>
+    </ol>
+    <a class="btn" href="./">Ouvrir NutriScan</a>
   </section>
 
   <div class="foot">
