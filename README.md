@@ -357,4 +357,6 @@ Après une modification, augmente le numéro de version (`?v=` dans `index.html`
 
 ### Licence
 
-Aucune licence n'est définie pour le moment : le code reste la propriété de son auteur. Les données produits viennent d'[Open Food Facts](https://world.openfoodfacts.org) (licence ODbL). Les photos de recettes viennent de [Pexels](https://www.pexels.com).
+Le code est sous licence [MIT](LICENSE) : tu peux le copier, le modifier, l'héberger et le réutiliser, même dans un projet commercial, à condition de garder le fichier `LICENSE` avec le nom de l'auteur. Le logiciel est fourni tel quel, sans garantie.
+
+Cette licence couvre le code seulement. Les données produits viennent d'[Open Food Facts](https://world.openfoodfacts.org) (licence ODbL). Les photos de recettes viennent de [Pexels](https://www.pexels.com).
