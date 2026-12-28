@@ -237,7 +237,7 @@
   const doPush = () => sync({ push: true });
 
   /* ---------- Statistiques et rapports d'erreurs (seulement avec l'accord de l'utilisateur) ---------- */
-  const VERSION = '3.3.6';
+  const VERSION = '3.3.7';
   const TQ_KEY = 'nutriscan.tq';
   let TQ = store.get(TQ_KEY, []);
   let consent = store.get('nutriscan.consent', null); // true, false, ou null = pas encore demandé
@@ -1929,7 +1929,7 @@
   let GATE = null;
   const needAuth = () => C.enabled && !C.session;
   function openGate(mode) {
-    GATE = Object.assign({ consent: false, stats: true, email: '' }, GATE || {}, { mode: mode || (GATE && GATE.mode) || 'start', err: '', info: '' });
+    GATE = Object.assign({ consent: false, stats: false, email: '' }, GATE || {}, { mode: mode || (GATE && GATE.mode) || 'start', err: '', info: '' });
     OB = null; $('#onboard').hidden = false; document.body.classList.add('locked');
     renderGate();
   }
